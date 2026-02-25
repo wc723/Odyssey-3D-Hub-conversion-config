@@ -1,0 +1,204 @@
+{
+  "app": {
+    "view": "mux", // depth, src, warp, fill, mux (default), salc, dspr
+    "reset_by_gpu":  true, // select config from gpu info !!!! true for RealityHub downloader !!!!
+    "max_fps": 0 // 0: no sync (toggle with 'K' or 'V')
+  },
+  "gui": {
+    "enable": false, // uj false, // enable GUIs by default
+    "app": true,
+    "camera": true,
+    "filter": true
+  },
+  "mde": {
+    "model": "mde_large",
+    "model_low": "mde_small", // low-end GPU (<=2080 GTX)
+    "engine": "onnx", // "onnx", "trt"
+    "trt_by_gpu": false, // !!!! true for RealityHub downloader !!!!
+    "trt_convert": false, // !!!! false for RealityHub downloader (set true for generation trt, with "trt_by_gpu": false) !!!!
+    "fp16": true, // fp16 for "model"
+    "fp16_low": true // fp16 for "model_low"
+  },
+  "camera": {
+    "dspr_scale(-)": -2.2, // uj -1, // -1: no scaling
+    "dspr_scale(+)": 0.1, // uj 1, // 1: no scaling
+    "virt.df": 0.1, // 0~1 (f)
+
+    //"virt.min_disparity": -0.0025, // FMEA
+    //"virt.max_disparity": 0.007, // FMEA,
+
+    //"virt.min_disparity": -0.0012, // latest-config
+    //"virt.max_disparity": 0.003, // latest-config
+
+    "virt.min_disparity": -0.0026, // latest-config [-0.0019]  (-0.0027)
+    "virt.max_disparity": 0.0033, // latest-config  [ 0.0024]  ( 0.0035)
+ 
+    "virt.auto": false, // !!!!! false for low complexty !!!!! 
+    //"real.min_depth": -8.0, 
+    //"real.max_depth": 14.0, 
+
+    "real.min_depth": -6, // uj -3, // latest-config
+    "real.max_depth": 8, // uj 4, // latest-config
+
+    "real.ipd": 6.5,
+    "real.screen_w": 50, // screen width (w_s)
+    "real.view_dist": 65 // viewing distance (d_v)
+  },
+  "dir": {
+    "image": "images/",
+    "video": "videos/",
+    //"video": "H:/Work_SKKU/_20230913_FMEA_pilottest/_FMEA_sel/_original_input_numbering/",
+    //"video": "H:\\Work_SKKU\\video\\",
+    "capture": "capture/"
+  },
+  "input": {
+    "image": "dog.jpg",
+    //"video": "pamyo.mp4",
+    //"video": "dongsim.mp4",
+    "video": "dongsim-short.mp4",
+    //"video": "SDR_Toscana-concat-v3.mp4",
+    "streaming": true
+  },
+  "capture": {
+    "video": false,
+    "max_frames": 0 // 0 means no limit
+  },
+  "degraph": { // degraph
+    "enable": false,
+    "dil_rad": 15,
+    "eros_rad": 15,
+    "split_offset": 2,
+    "bottom_thresh": 0.3,
+    "white_thresh": 0.9,
+    "var_thresh": 0.3,
+    "contrast_thresh": 0.2,
+    "dil_ratio1": 0.003,
+    "dil_ratio2": 0.33,
+    "width_min": 0.033,
+    "height_min": 0.05,
+    "height_max": 0.1,
+    "box_margin": 0.16,
+    "occlusion": false,
+    "overlay": {
+      "samples.x": 8,
+      "samples.y": 4,
+      "depth_offset": 0.0,
+      "blur_edge": false,
+      "iir_weight": 0.1
+    }
+  },
+  "filter": {
+    "depth": { // depth IIR filtering
+      "enable": false,
+      "weight.global": 0.1,
+      "local.b": true,
+      "local.slope": 1.0,
+      "weight.min": 0.1,
+      "weight.max": 1.0
+    },
+    "depth_remap": {
+      //"bg.compress": 2.0,
+      //"bg.expand": 2.0,
+      "bg.compress": 1.0,
+      "bg.expand": 1.0,
+      "subfoc.compress": 1.0,
+      "subfoc.expand": 1.0,
+      "blur_kernel": 20
+    },
+    "jbu": { // joint bilateral upsampling
+      "enable": false,
+      "sigma.s": 3.0,
+      "sigma.l": 0.25,
+      "samples": 8
+
+    },
+    "depth_blur": { // local depth blur
+      "enable": true, // uj false,
+      "radius": 0.02,
+      "samples": 4, // uj 8,
+      "mip_level": 4,
+      "gauss": true,
+      "gauss_sigma": 1.0 // uj 2.0
+    },
+    "gauss_blur": { // gaussian blur
+      "enable": false,
+      "radius": 0.007,
+      "samples": 8,
+      "sigma": 2.0
+    },
+    "dilate": {
+      "enable": true,
+      "radius": 0.008, // 0.01
+      "samples": 8
+    },
+    "ndm": true, // nonlinear disparity mapping  // !!!!! false for low complexty !!!!! 
+    "histeq": false, // histogram equalization
+    "otsu": false, // otsu thresholding
+    "bicubic": true, // bi-cubic upsamping
+    "iir_viewpos_weight": 0.1
+  },
+  "salc": { // saliency
+    "weight.edge": 0.1,
+    "weight.dspr": 0.2,
+    "weight.lab": 0.1,
+    "weight.dspr_salc": 0.6,
+    "level.center": 3,
+    "level.surround": 6
+  },
+  "focus": {
+    "enable": true, // !!!!! false for low complexty !!!!! 
+    "iir.b": true, // iir to focus depth range
+    "iir.scene_change": true, // iir when scene change
+    "iir.weight": 0.02,
+    "salc_thresh": 5.0,
+    "merge_thresh": 0.3,
+    "reselect_main_fcs": false, // reselect main focus
+    "min_range": 0.01
+  },
+  "scene_change": {
+    "enable": true,
+    "thresh": 0.12,
+    "min_length": 15,
+    "log": false // enable to see the changes in console
+  },
+  "vcs": {
+    "angular":
+    {
+      "thresh(-)": 1,
+      "thresh(+)": 1,
+      "auto_thresh.b": true,
+      "m(+)": 1.035,
+      "m(-)": 1.129,
+      "t(+)": 0.442,
+      "t(-)": -0.626
+    },
+    "compress": 
+    {
+      //"window_violation.b": true,
+      //"angular_disparity.b": true,
+      "window_violation.b": false,
+      "angular_disparity.b": false,
+      "pivot": 0.3,
+      "shift": 0.5,
+
+      "scale": 1.0,
+      "iir_weight": 0.1
+    }
+  },
+  "warp":
+  {
+    "use_depth": false,
+    "apply_salc": true,
+    "auto_viewpos": false,             // !!!!! false for low complexity mode
+    "viewpos_default" : 0.5 // SRC+R  // !!!!! 0.0 for low complexity mode
+  },  
+  "vcsr": {
+    "enable": false, // sr visual comfort    
+    "model": "Disp_Disp_1008_ver1",
+    "fp16": false, // fp16 can be slower except for v21-384
+    "motion": false, // sr visual comfort motion
+    "min_motion_scale": 0.3,
+    "iir_motion_scale": 1.0,
+    "log": true // enable to see the changes in console
+  }
+}
